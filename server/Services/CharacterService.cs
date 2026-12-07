@@ -14,23 +14,19 @@ namespace Nat20Server.Services
             _charactersCollection = database.GetCollection<Character>("Characters");
         }
 
-        /// <summary>
-        /// Gets a character by its ID from the database and returns it as a CharacterResponse object. If the character is not found, it returns null.
-        /// </summary>
-        /// <param name="id">The ID of the character to retrieve.</param>
-        /// <returns>The character if found, otherwise null.</returns>
+        // gets all characters for the logged in user
+        public async Task<List<CharacterResponse>> GetCharactersByOwnerAsync(string ownerId)
+        {
+            var characters = await _charactersCollection.Find(c => c.OwnerId == ownerId).ToListAsync();
+            return characters.Select(c => c.ToResponse()).ToList();
+        }
+
         public async Task<CharacterResponse?> GetCharacterByIdAsync(string id)
         {
             var character = await _charactersCollection.Find(character => character.Id == id).FirstOrDefaultAsync();
             return character?.ToResponse();
         }
 
-        /// <summary>
-        /// Creates a character in the database based on the provided CreateCharacterRequest and ownerId, and returns the created character as a CharacterResponse object.
-        /// </summary>
-        /// <param name="request">The request containing the character details.</param>
-        /// <param name="ownerId">The ID of the user who owns the character.</param>
-        /// <returns>The created character as a CharacterResponse object.</returns>
         public async Task<CharacterResponse> CreateCharacterAsync(CreateCharacterRequest request, string ownerId)
         {
             var characterEntity = new Character
@@ -40,22 +36,24 @@ namespace Nat20Server.Services
                 Race = request.Race,
                 Class = request.Class,
                 Background = request.Background,
+                Level = request.Level,
+                MaxHp = request.MaxHp,
+                ArmorClass = request.ArmorClass,
+                Strength = request.Strength,
+                Dexterity = request.Dexterity,
+                Constitution = request.Constitution,
+                Intelligence = request.Intelligence,
+                Wisdom = request.Wisdom,
+                Charisma = request.Charisma,
                 Inventory = request.Inventory ?? [],
-                Spells = request.Spells,
-                Skills = request.Skills
+                Spells = request.Spells ?? [],
+                Skills = request.Skills ?? [],
+                Feats = request.Feats ?? []
             };
             await _charactersCollection.InsertOneAsync(characterEntity);
             return characterEntity.ToResponse();
         }
 
-        /// <summary>
-        /// Updates an existing Character with the provided ID based on the UpdateCharacterRequest.
-        /// Only the fields that are not null in the request will be updated. If no fields are provided for update, it returns null.
-        /// Otherwise, it returns the updated character as a CharacterResponse object.
-        /// </summary>
-        /// <param name="id">The ID of the character to update.</param>
-        /// <param name="request">The request containing the updated character details.</param>
-        /// <returns>The updated character as a CharacterResponse object, or null if no updates were made.</returns>
         public async Task<CharacterResponse?> UpdateCharacterAsync(string id, UpdateCharacterRequest request)
         {
             var updateBuilder = Builders<Character>.Update;
@@ -69,12 +67,32 @@ namespace Nat20Server.Services
                 updateDefinition.Add(updateBuilder.Set(c => c.Class, request.Class));
             if (request.Background != null)
                 updateDefinition.Add(updateBuilder.Set(c => c.Background, request.Background));
+            if (request.Level.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Level, request.Level.Value));
+            if (request.MaxHp.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.MaxHp, request.MaxHp.Value));
+            if (request.ArmorClass.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.ArmorClass, request.ArmorClass.Value));
+            if (request.Strength.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Strength, request.Strength.Value));
+            if (request.Dexterity.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Dexterity, request.Dexterity.Value));
+            if (request.Constitution.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Constitution, request.Constitution.Value));
+            if (request.Intelligence.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Intelligence, request.Intelligence.Value));
+            if (request.Wisdom.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Wisdom, request.Wisdom.Value));
+            if (request.Charisma.HasValue)
+                updateDefinition.Add(updateBuilder.Set(c => c.Charisma, request.Charisma.Value));
             if (request.Inventory != null)
                 updateDefinition.Add(updateBuilder.Set(c => c.Inventory, request.Inventory));
             if (request.Spells != null)
                 updateDefinition.Add(updateBuilder.Set(c => c.Spells, request.Spells));
             if (request.Skills != null)
                 updateDefinition.Add(updateBuilder.Set(c => c.Skills, request.Skills));
+            if (request.Feats != null)
+                updateDefinition.Add(updateBuilder.Set(c => c.Feats, request.Feats));
 
             if (updateDefinition.Count == 0)
                 return null;
