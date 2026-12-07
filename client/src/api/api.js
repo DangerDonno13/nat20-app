@@ -62,6 +62,10 @@ const request = async (path, options = {}) => {
   return data;
 };
 
+/** Shared by getSessions, createSession, and saveSessionTab */
+const sessionsPath = (campaignId) =>
+  `/api/campaign/${encodeURIComponent(campaignId)}/sessions`;
+
 /**
  * Provides access to server/client communication functions.
  */
@@ -103,9 +107,25 @@ export const api = {
     return request(`/api/campaign/all`);
   },
 
+  async getSessions(campaignId) {
+    return request(sessionsPath(campaignId));
+  },
+
+  async createSession(campaignId, name) {
+    return request(sessionsPath(campaignId), {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  async saveSessionTab(campaignId, sessionId, tab, text) {
+    const path = `${sessionsPath(campaignId)}/${encodeURIComponent(sessionId)}/notes/${encodeURIComponent(tab)}`;
+    return request(path, { method: "PUT", body: JSON.stringify({ text }) });
+  },
+
   // sends campaign creation info to server
   async createCampaign(name, description, setting) {
-    return request(`/api/campaign/create`, {
+    return request(`/api/campaign`, {
       method: "POST",
       body: JSON.stringify({ name, description, setting }),
     });
@@ -114,7 +134,7 @@ export const api = {
   async shareCampaign(campaignId, email) {
     return request(`/api/campaign/${encodeURIComponent(campaignId)}/share`, {
       method: "POST",
-      body: JSON.stringify({ "email" : email }),
+      body: JSON.stringify({ email: email }),
     });
   },
 

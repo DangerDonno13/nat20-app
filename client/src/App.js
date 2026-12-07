@@ -6,6 +6,7 @@ import Register from "./components/Register.js";
 import DiceRoller from "./components/DiceRoller.js";
 import Campaign from "./components/Campaign.js";
 import PartyRoster from "./components/PartyRoster.js";
+import SessionNotes from "./components/SessionNotes.js";
 import Rules from "./components/Rules.js";
 
 // main app functon for the routes
@@ -20,6 +21,7 @@ function App() {
           <Route path="dice" element={<DiceRoller />} />
           <Route path="campaign" element={<Campaign />} />
           <Route path="campaign/:campaignId/roster" element={<PartyRoster />} />
+          <Route path="campaign/:campaignId/sessions/:sessionId?" element={<SessionNotes />} />
           <Route path="rules" element={<Rules />} />
         </Route>
       </Routes>

@@ -152,6 +152,7 @@ function Campaign() {
               key={camp.id || camp._id || `owned-${index}`} 
               campaign={camp}
               onShare={openShareDialog}
+              isOwner
             />
           ))}
 

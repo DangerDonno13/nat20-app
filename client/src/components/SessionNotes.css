@@ -1,0 +1,48 @@
+.session-notes {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.session-notes form,
+.session-notes .note-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.session-notes li { margin-block: 0.75rem; }
+
+.session-notes button,
+.session-notes input,
+.session-notes textarea {
+  padding: 0.55rem 0.85rem;
+  border: var(--border-thick);
+  border-radius: 4px;
+  font: inherit;
+  background: var(--accent-black);
+  color: var(--text-main);
+}
+
+.session-notes button {
+  cursor: pointer;
+  background: var(--accent-gold);
+  color: var(--accent-black);
+}
+
+.session-notes button:disabled { opacity: 0.6; cursor: default; }
+.session-notes .note-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.session-notes .note-tabs button { background: var(--bg-card); color: var(--text-main); }
+.session-notes .note-tabs button[aria-pressed="true"] { border-color: var(--accent-gold); }
+.session-notes .note-tabs span { color: var(--accent-gold); }
+
+.session-notes textarea {
+  display: block;
+  width: 100%;
+  min-height: 17rem;
+  resize: vertical;
+  border-color: var(--accent-gold);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+.session-notes .note-actions { justify-content: space-between; margin-top: 0.75rem; }

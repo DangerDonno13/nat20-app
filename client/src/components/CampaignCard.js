@@ -12,7 +12,7 @@ const SETTING_IMAGES = {
     "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
 };
 
-export default function CampaignCard({ campaign, onShare }) {
+export default function CampaignCard({ campaign, onShare, isOwner = false }) {
   const imageUrl =
     SETTING_IMAGES[campaign.setting] || SETTING_IMAGES.Unspecified;
 
@@ -116,6 +116,9 @@ export default function CampaignCard({ campaign, onShare }) {
             >
               View Party
             </Link>
+            {isOwner && (
+              <Link to={`/campaign/${campaign.id}/sessions`}>Session Notes</Link>
+            )}
             {onShare && (
               <button
                 type="button"

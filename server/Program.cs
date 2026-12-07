@@ -77,6 +77,7 @@ builder.Services.AddSingleton<RuleService>();
 
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<CampaignService>();
+builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<CharacterService>();
 builder.Services.AddScoped<PartyService>();
 
