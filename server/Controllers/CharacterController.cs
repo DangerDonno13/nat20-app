@@ -24,6 +24,23 @@ namespace Nat20Server.Controllers
         /// <summary>
         /// Retrieves a character by id. Only the owner of the character can see it.
         /// </summary>
+        
+        /// <summary>
+        /// Retrieves all characters owned by the authenticated user.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> GetMyCharacters()
+        {
+            var userId = User.GetUserId();
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var characters = await _characterService.GetCharactersByOwnerAsync(userId);
+            return Ok(characters);
+        }
+        
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCharacterById(string id)
         {

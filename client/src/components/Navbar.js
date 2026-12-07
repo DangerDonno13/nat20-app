@@ -52,6 +52,18 @@ export default function Navbar() {
             Campaigns
           </NavLink>
         </li>
+
+<li>
+          <NavLink
+            to="/characters"
+            className={({ isActive }) =>
+              isActive ? "nav-item active" : "nav-item"
+            }
+          >
+            Characters
+          </NavLink>
+        </li>
+
         <li>
           <NavLink
             to="/dice"

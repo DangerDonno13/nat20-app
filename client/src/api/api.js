@@ -93,6 +93,30 @@ export const api = {
       body: JSON.stringify({ username, email, password }),
     });
   },
+// fetches all characters for current user
+  async getMyCharacters() {
+    return request(`/api/character`);
+  },
+
+  async getCharacterById(id) {
+    return request(`/api/character/${encodeURIComponent(id)}`);
+  },
+
+  async createCharacter(characterData) {
+    return request(`/api/character`, {
+      method: "POST",
+      body: JSON.stringify(characterData),
+    });
+  },
+
+  // sends updated stats, spells, skills, or feats to server
+  async updateCharacter(id, updatedFields) {
+    return request(`/api/character/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(updatedFields),
+    });
+  },
+
 
   // sends login info to server and recieves token + user
   async loginUser(email, password) {

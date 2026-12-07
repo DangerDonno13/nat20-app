@@ -8,6 +8,7 @@ import Campaign from "./components/Campaign.js";
 import PartyRoster from "./components/PartyRoster.js";
 import SessionNotes from "./components/SessionNotes.js";
 import Rules from "./components/Rules.js";
+import CharacterSheet from "./components/CharacterSheet.js";
 
 // main app functon for the routes
 function App() {
@@ -23,6 +24,7 @@ function App() {
           <Route path="campaign/:campaignId/roster" element={<PartyRoster />} />
           <Route path="campaign/:campaignId/sessions/:sessionId?" element={<SessionNotes />} />
           <Route path="rules" element={<Rules />} />
+          <Route path="characters" element={<CharacterSheet />} />
         </Route>
       </Routes>
     </BrowserRouter>
