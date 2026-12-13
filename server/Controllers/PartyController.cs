@@ -145,11 +145,6 @@ namespace Nat20Server.Controllers
                 return NotFound();
             }
 
-            if (campaign.OwnerId != userId)
-            {
-                return Forbid();
-            }
-
             var character = await _characterService.GetCharacterByIdAsync(request.CharacterId);
             if (character == null)
             {
