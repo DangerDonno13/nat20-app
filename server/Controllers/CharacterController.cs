@@ -55,10 +55,7 @@ namespace Nat20Server.Controllers
             {
                 return NotFound();
             }
-            if (character.OwnerId != userId)
-            {
-                return Forbid();
-            }
+
             return Ok(character);
         }
 
