@@ -26,6 +26,17 @@ namespace Nat20Server.Services
         }
 
         /// <summary>
+        /// Gets a party by its associated campaign ID.
+        /// </summary>
+        /// <param name="campaignId">The ID of the campaign associated with the party.</param>
+        /// <returns>The party if found, otherwise null.</returns>
+        public async Task<PartyResponse?> GetPartyByCampaignIdAsync(string campaignId)
+        {
+            var party = await _partiesCollection.Find(party => party.CampaignId == campaignId).FirstOrDefaultAsync();
+            return party?.ToResponse();
+        }
+
+        /// <summary>
         /// Creates a new party with the specified campaign ID and an empty list of character IDs.
         /// </summary>
         /// <param name="request">The request containing the party details.</param>

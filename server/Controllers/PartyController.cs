@@ -26,7 +26,7 @@ namespace Nat20Server.Controllers
         }
 
         /// <summary>
-        /// Retrieves a party by id. Only the owner of the campaign can see it.
+        /// Retrieves a party by id.
         /// </summary>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPartyById(string id)
@@ -48,11 +48,46 @@ namespace Nat20Server.Controllers
             {
                 return NotFound();
             }
-            if (campaign.OwnerId != userId)
+
+            var isMember = campaign.OwnerId == userId || campaign.PlayerIds.Contains(userId);
+            if (!isMember)
             {
                 return Forbid();
             }
 
+
+            return Ok(party);
+        }
+
+        /// <summary>
+        /// Retrieves a party by campaign id.
+        /// </summary>=
+        [HttpGet("by-campaign/{campaignId}")]
+        public async Task<IActionResult> GetPartyByCampaignId(string campaignId)
+        {
+            var userId = User.GetUserId();
+            if (userId == null)
+            {
+                return Unauthorized();
+            }
+
+            var party = await _partyService.GetPartyByCampaignIdAsync(campaignId);
+            if (party == null)
+            {
+                return NotFound();
+            }
+
+            var campaign = await _campaignService.GetCampaignByIdAsync(party.CampaignId);
+            if (campaign == null)
+            {
+                return NotFound();
+            }
+
+            var isMember = campaign.OwnerId == userId || campaign.PlayerIds.Contains(userId);
+            if (!isMember)
+            {
+                return Forbid();
+            }
 
             return Ok(party);
         }

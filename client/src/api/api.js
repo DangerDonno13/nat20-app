@@ -11,16 +11,16 @@ const SERVER_URL =
   "http://localhost:5009";
 
 /**
- * Sends HTTP request to server and returns response data.
+- Sends HTTP request to server and returns response data.
  *
- * Attaches the saved JWT as a Bearer token unless skipAuth is set (login/register).
- * If the server rejects a token we sent (expired/invalid), the saved session is
- * cleared and the user is sent back to the login page.
+- Attaches the saved JWT as a Bearer token unless skipAuth is set (login/register).
+- If the server rejects a token we sent (expired/invalid), the saved session is
+- cleared and the user is sent back to the login page.
  *
- * @param {string} path The API path to request from.
- * @param {Object} options Optional configuration (e.g., method, body, headers).
+- @param {string} path The API path to request from.
+- @param {Object} options Optional configuration (e.g., method, body, headers).
  *
- * @returns {Promise<any>} A promise that resolves to the parsed JSON data.
+- @returns {Promise<any>} A promise that resolves to the parsed JSON data.
  */
 const request = async (path, options = {}) => {
   const { skipAuth = false, headers, ...fetchOptions } = options;
@@ -56,7 +56,9 @@ const request = async (path, options = {}) => {
     // Plain-text errors are strings; validation errors come back as a JSON object.
     const message =
       typeof data === "string" ? data : data?.title || data?.message;
-    throw new Error(message || `Request failed: ${response.status}`);
+    const error = new Error(message || `Request failed: ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -67,15 +69,15 @@ const sessionsPath = (campaignId) =>
   `/api/campaign/${encodeURIComponent(campaignId)}/sessions`;
 
 /**
- * Provides access to server/client communication functions.
+- Provides access to server/client communication functions.
  */
 export const api = {
   /**
-   * Gets the user with given email.
+- Gets the user with given email.
    *
-   * @param {string} email The email of the user to get.
+- @param {string} email The email of the user to get.
    *
-   * @returns The user with given email if successful; otherwise exception.
+- @returns The user with given email if successful; otherwise exception.
    */
   async getUserByEmail(email) {
     return request(`/api/user/${encodeURIComponent(email)}`);
@@ -93,7 +95,8 @@ export const api = {
       body: JSON.stringify({ username, email, password }),
     });
   },
-// fetches all characters for current user
+
+  // fetches all characters for current user
   async getMyCharacters() {
     return request(`/api/character`);
   },
@@ -116,7 +119,6 @@ export const api = {
       body: JSON.stringify(updatedFields),
     });
   },
-
 
   // sends login info to server and recieves token + user
   async loginUser(email, password) {
@@ -162,9 +164,43 @@ export const api = {
     });
   },
 
-  async getPartyRoster(campaignId) {
+  async getPartyByCampaignId(campaignId) {
     return request(
-      `/api/campaign/${encodeURIComponent(campaignId)}/active-session/roster`,
+      `/api/party/by-campaign/${encodeURIComponent(campaignId)}`,
     );
   },
+
+  async createParty(campaignId) {
+    return request(`/api/party`, {
+      method: "POST",
+      body: JSON.stringify({ campaignId }),
+    });
+  },
+
+  async getPartyRoster(campaignId) {
+    try {
+      const party = await api.getPartyByCampaignId(campaignId);
+      const characterIds = Array.isArray(party?.characterIds)
+        ? party.characterIds
+        : [];
+
+      const members = await Promise.all(
+        characterIds.map((id) => api.getCharacterById(id)),
+      );
+
+      return { party, members };
+    } catch (err) {
+      if (err?.status === 404) {
+        return { party: null, members: [] };
+      }
+      throw err;
+    }
+  },
+
+  async addCharacterToParty(partyId, characterId) {
+    return request(`/api/party/${encodeURIComponent(partyId)}/add-character`, {
+      method: "POST",
+      body: JSON.stringify({ characterId }),
+    });
+  }
 };
